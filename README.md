@@ -1,5 +1,7 @@
 # portscan
 
+[![CI](https://github.com/antonocik/portscan/actions/workflows/ci.yml/badge.svg)](https://github.com/antonocik/portscan/actions/workflows/ci.yml)
+
 A TCP connect scanner in Rust: port ranges, timeouts, a worker pool, service names
 and JSON output. No dependencies, no raw sockets.
 

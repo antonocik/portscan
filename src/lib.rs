@@ -139,7 +139,10 @@ pub fn scan(host: &str, ports: &[u16], timeout: Duration, workers: usize) -> Vec
                 };
                 let Some(port) = next else { break };
                 let state = probe(host, port, timeout);
-                results.lock().expect("results lock").push(Finding { port, state });
+                results
+                    .lock()
+                    .expect("results lock")
+                    .push(Finding { port, state });
             });
         }
     });
@@ -221,7 +224,10 @@ mod tests {
     fn parses_lists_and_ranges() {
         assert_eq!(parse_ports("22,80,443").unwrap(), vec![22, 80, 443]);
         assert_eq!(parse_ports("80-83").unwrap(), vec![80, 81, 82, 83]);
-        assert_eq!(parse_ports("443, 22, 80-81").unwrap(), vec![22, 80, 81, 443]);
+        assert_eq!(
+            parse_ports("443, 22, 80-81").unwrap(),
+            vec![22, 80, 81, 443]
+        );
     }
 
     #[test]
@@ -252,7 +258,10 @@ mod tests {
     fn open_port_is_found() {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
         let port = listener.local_addr().expect("addr").port();
-        assert_eq!(probe("127.0.0.1", port, Duration::from_millis(500)), State::Open);
+        assert_eq!(
+            probe("127.0.0.1", port, Duration::from_millis(500)),
+            State::Open
+        );
     }
 
     #[test]
@@ -280,7 +289,9 @@ mod tests {
     fn workers_do_not_drop_results() {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
         let port = listener.local_addr().expect("addr").port();
-        let ports: Vec<u16> = (0..32).map(|offset| port.wrapping_add(offset).max(1)).collect();
+        let ports: Vec<u16> = (0..32)
+            .map(|offset| port.wrapping_add(offset).max(1))
+            .collect();
         let findings = scan("127.0.0.1", &ports, Duration::from_millis(200), 8);
         assert_eq!(findings.len(), ports.len());
     }

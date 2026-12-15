@@ -41,7 +41,9 @@ fn main() -> ExitCode {
     let mut index = 0;
     while index < args.len() {
         let value = |at: usize, flag: &str| -> Result<String, String> {
-            args.get(at + 1).cloned().ok_or_else(|| format!("{flag} needs a value"))
+            args.get(at + 1)
+                .cloned()
+                .ok_or_else(|| format!("{flag} needs a value"))
         };
         match args[index].as_str() {
             "--ports" => match value(index, "--ports") {
@@ -58,9 +60,10 @@ fn main() -> ExitCode {
                 }
                 Err(message) => return fail(&message),
             },
-            "--concurrency" => match value(index, "--concurrency")
-                .and_then(|raw| raw.parse().map_err(|_| "--concurrency needs a number".to_string()))
-            {
+            "--concurrency" => match value(index, "--concurrency").and_then(|raw| {
+                raw.parse()
+                    .map_err(|_| "--concurrency needs a number".to_string())
+            }) {
                 Ok(count) => {
                     concurrency = count;
                     index += 2;
@@ -99,7 +102,10 @@ fn main() -> ExitCode {
     let findings = scan(&host, &ports, timeout, concurrency);
     let open: Vec<_> = findings.iter().filter(|f| f.state == State::Open).collect();
     let closed = findings.iter().filter(|f| f.state == State::Closed).count();
-    let filtered = findings.iter().filter(|f| f.state == State::Filtered).count();
+    let filtered = findings
+        .iter()
+        .filter(|f| f.state == State::Filtered)
+        .count();
 
     if json {
         print_json(&host, &findings, open.len(), closed, filtered);
@@ -141,7 +147,13 @@ fn main() -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn print_json(host: &str, findings: &[portscan::Finding], open: usize, closed: usize, filtered: usize) {
+fn print_json(
+    host: &str,
+    findings: &[portscan::Finding],
+    open: usize,
+    closed: usize,
+    filtered: usize,
+) {
     let rows: Vec<String> = findings
         .iter()
         .map(|finding| {

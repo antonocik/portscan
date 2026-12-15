@@ -35,7 +35,13 @@ fn finds_a_real_listening_port() {
 fn reports_nothing_for_a_closed_port() {
     let (listener, port) = open_port();
     drop(listener);
-    let (stdout, _, code) = run(&["127.0.0.1", "--ports", &port.to_string(), "--timeout", "300ms"]);
+    let (stdout, _, code) = run(&[
+        "127.0.0.1",
+        "--ports",
+        &port.to_string(),
+        "--timeout",
+        "300ms",
+    ]);
     assert_eq!(code, 0);
     assert!(stdout.contains("0 open"), "got: {stdout}");
     assert!(stdout.contains("no open ports"), "got: {stdout}");
@@ -60,12 +66,7 @@ fn all_flag_shows_closed_ports() {
 #[test]
 fn json_output_is_shaped_for_scripts() {
     let (_listener, port) = open_port();
-    let (stdout, _, code) = run(&[
-        "127.0.0.1",
-        "--ports",
-        &format!("{port},{port}"),
-        "--json",
-    ]);
+    let (stdout, _, code) = run(&["127.0.0.1", "--ports", &format!("{port},{port}"), "--json"]);
     assert_eq!(code, 0);
     assert!(stdout.trim().starts_with('{'), "got: {stdout}");
     assert!(stdout.contains("\"counts\":{\"open\":1"), "got: {stdout}");
