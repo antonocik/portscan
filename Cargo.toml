@@ -1,0 +1,8 @@
+[package]
+name = "portscan"
+version = "0.1.0"
+edition = "2021"
+description = "Concurrent TCP connect scanner: port ranges, timeouts, service names and JSON output."
+license = "MIT"
+
+[dependencies]
